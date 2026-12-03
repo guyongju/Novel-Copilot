@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Novel Copilot · AI 责编</title>
+  <link rel="stylesheet" href="/static/style.css"/>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <div class="logo">NC</div>
+    <div>
+      <h1>Novel Copilot</h1>
+      <p class="sub">AI 责编 · 故事圣经 · 预写工作台</p>
+    </div>
+  </div>
+  <div class="header-right">
+    <span id="modeBadge" class="badge">mock</span>
+    <select id="bookSelect"></select>
+    <button id="demoBtn" class="primary">加载演示书</button>
+  </div>
+</header>
+
+<nav class="tabs">
+  <button data-tab="overview" class="active">概览</button>
+  <button data-tab="knowledge">设定</button>
+  <button data-tab="qa">问答</button>
+  <button data-tab="health">体检</button>
+  <button data-tab="outline">大纲</button>
+  <button data-tab="prewrite">预写</button>
+  <button data-tab="import">导入</button>
+</nav>
+
+<main>
+  <section id="tab-overview" class="tab active">
+    <div class="grid stats" id="stats"></div>
+    <div class="panel">
+      <h2>快速开始</h2>
+      <p class="muted">先点右上角“加载演示书”，系统会自动分章、抽取人物/宗门/伏笔、建立检索索引，然后去“问答 / 体检 / 预写”体验。</p>
+      <div class="row">
+        <button onclick="document.querySelector('[data-tab=qa]').click()">去问答</button>
+        <button onclick="document.querySelector('[data-tab=health]').click()">去体检</button>
+        <button onclick="document.querySelector('[data-tab=prewrite]').click()">去预写</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="tab-knowledge" class="tab">
+    <div class="two-col">
+      <div class="panel">
+        <h2>人物与设定</h2>
+        <div class="row" style="justify-content:flex-end">
+          <button id="reingestBtn">重新抽取</button>
+        </div>
+        <div id="entities" class="list"></div>
+      </div>
+      <div class="panel">
+        <h2>伏笔账本</h2>
+        <div id="threads" class="list"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="tab-qa" class="tab">
+    <div class="panel">
+      <h2>设定问答</h2>
+      <div class="row">
+        <input id="qaInput" placeholder="例如：书中角色 / 宗门有哪些 / 第5章林轩什么境界？ / 哪些伏笔还没回收？"/>
+        <button id="qaBtn" class="primary">提问</button>
+      </div>
+      <div id="qaAnswer" class="answer muted">回答会带章节引用；资料不足时会明确说“未找到”。</div>
+    </div>
+  </section>
+
+  <section id="tab-health" class="tab">
+    <div class="panel">
+      <h2>一致性体检</h2>
+      <div class="row">
+        <button id="healthBtn" class="primary">运行体检</button>
+        <span class="muted">检查：死亡角色复现、境界倒退、伏笔超期、重复句、死亡未标记。</span>
+      </div>
+      <div id="issues" class="list"></div>
+    </div>
+  </section>
+
+  <section id="tab-outline" class="tab">
+    <div class="panel">
+      <h2>大纲 / 节拍卡</h2>
+      <p class="muted">可选。预写时如果这里没有对应章节的节拍卡，也可以直接在预写页粘贴大纲提示。</p>
+      <div id="outlineList" class="list"></div>
+      <div class="row wrap" style="margin-top:10px">
+        <input id="olChapter" type="number" min="1" value="7" style="width:80px" title="章节号"/>
+        <input id="olTitle" placeholder="章节标题" style="min-width:140px"/>
+        <input id="olGoal" placeholder="目标" style="min-width:160px"/>
+        <input id="olConflict" placeholder="冲突" style="min-width:160px"/>
+        <input id="olTurn" placeholder="转折" style="min-width:160px"/>
+        <input id="olHook" placeholder="钩子" style="min-width:160px"/>
+        <button id="olBtn">添加节拍卡</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="tab-prewrite" class="tab">
+    <div class="panel">
+      <h2>新章预写</h2>
+      <p class="muted">选目标章，写一句意图；可选粘贴大纲/设定。系统出「写作 brief + 2 份草稿 + 审稿意见」，你确认后入库。</p>
+      <div class="row wrap">
+        <label>目标章 <input id="preChapter" type="number" min="1" value="7" style="width:80px"/></label>
+        <label>字数 <input id="preWords" type="number" min="300" value="900" style="width:90px"/></label>
+        <input id="preIntent" placeholder="例如：主角进入幽冥谷，追查师父死因" style="min-width:360px"/>
+      </div>
+      <textarea id="preOutline" rows="4" placeholder="可选：粘贴本章大纲 / 设定 / 要求。一行一个节拍，例如：
+林轩进入幽冥谷，发现玄真子的尸体不见了
+血魔教的人出现，逼他交出令牌
+他假装答应，暗中留下记号
+章末：真正的幕后人现身"></textarea>
+      <div class="row" style="margin-top:10px">
+        <button id="preBtn" class="primary">生成预写草稿</button>
+        <span class="muted">没有大纲也能生成，会用默认四拍。</span>
+      </div>
+      <div id="preResult"></div>
+      <div id="drafts" class="list"></div>
+    </div>
+  </section>
+
+  <section id="tab-import" class="tab">
+    <div class="panel">
+      <h2>导入小说</h2>
+      <div class="row wrap">
+        <input id="impFile" type="file" accept=".txt,.md,text/plain"/>
+        <input id="impTitle" placeholder="书名（留空用文件名）" style="min-width:200px"/>
+        <input id="impAuthor" placeholder="作者" style="min-width:140px"/>
+        <button id="uploadBtn" class="primary">上传 txt 并抽取</button>
+      </div>
+      <p class="muted">支持 .txt / .md；自动识别 UTF-8 / GBK / GB18030 编码，按“第 X 章”分章，没有标题也会自动切分。</p>
+      <details style="margin-top:14px">
+        <summary class="muted">或者直接粘贴正文</summary>
+        <textarea id="impText" rows="12" placeholder="粘贴正文。支持“第一章 ……”格式；没有章节标题也会自动切分。"></textarea>
+        <div class="row" style="margin-top:8px">
+          <button id="impBtn">创建并抽取</button>
+        </div>
+      </details>
+    </div>
+  </section>
+</main>
+
+<footer class="muted">Novel Copilot MVP · LangGraph orchestration · SiliconFlow / mock provider</footer>
+<script src="/static/app.js"></script>
+</body>
+</html>
